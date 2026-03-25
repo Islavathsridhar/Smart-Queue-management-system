@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database History — QueueFlow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container history-container">
+  <span class="brand-icon">📊</span>
+  <h2>Database History</h2>
+  <p class="subtitle">View all registered users and generated tokens</p>
+
+  <!-- Tabs -->
+  <div class="history-tabs">
+    <button class="tab-btn active" id="tab-users" onclick="switchHistoryTab('users')">👤 Users</button>
+    <button class="tab-btn" id="tab-tokens" onclick="switchHistoryTab('tokens')">🎟️ Tokens</button>
+  </div>
+
+  <!-- Users Table -->
+  <div id="user-table-section">
+    <div class="table-wrapper">
+      <table class="history-table" id="users-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          <tr><td colspan="4" class="empty-cell">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tokens Table -->
+  <div id="token-table-section" style="display: none;">
+    <div class="table-wrapper">
+      <table class="history-table" id="tokens-table">
+        <thead>
+          <tr>
+            <th>Token #</th>
+            <th>Service Type</th>
+            <th>Timestamp</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tokens-tbody">
+          <tr><td colspan="4" class="empty-cell">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <button class="secondary" onclick="window.location.href='admin.html'">← Back to Dashboard</button>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>

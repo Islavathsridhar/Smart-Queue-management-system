@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — QueueFlow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <span class="brand-icon">📝</span>
+  <h2>Create Account</h2>
+  <p class="subtitle">Join QueueFlow in seconds</p>
+
+  <input type="text" id="name" placeholder="Full name" required>
+  <input type="email" id="email" placeholder="Email address" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button class="primary" onclick="registerUser()">Create Account</button>
+
+  <p class="link-text">Already have an account? <a href="login.html">Sign in</a></p>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>

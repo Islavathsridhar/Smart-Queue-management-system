@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — QueueFlow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <span class="brand-icon">🔐</span>
+  <h2>Welcome Back</h2>
+  <p class="subtitle">Sign in to QueueFlow</p>
+
+  <input type="email" id="email" placeholder="Email address" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button class="primary" onclick="login()">Sign In</button>
+
+  <p class="link-text">Don't have an account? <a href="register.html">Register</a></p>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>

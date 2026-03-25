@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — QueueFlow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container wide">
+  <span class="brand-icon">⚙️</span>
+  <h2>Admin Dashboard</h2>
+  <p class="subtitle">Manage your queue in real-time</p>
+
+  <!-- Now Serving -->
+  <div class="token-display serving">
+    <span class="label">Now Serving</span>
+    <span class="value pulse" id="current">—</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-queue">0</div>
+      <div class="stat-label">In Queue</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-served">0</div>
+      <div class="stat-label">Served</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-label">Total</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="btn-group">
+    <button class="primary" onclick="nextToken()">▶ Next Token</button>
+    <button class="danger" onclick="resetQueue()">🔄 Reset Queue</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Waiting List -->
+  <div class="waiting-list">
+    <h4>Waiting List</h4>
+    <div class="queue-items" id="waiting-list">
+      <span class="empty-msg">Queue is empty</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="btn-group">
+    <button class="primary" onclick="window.location.href='history.html'">📊 Database History</button>
+    <button class="secondary" onclick="logout()">Sign Out</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>

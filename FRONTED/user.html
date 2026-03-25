@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard — QueueFlow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container wide">
+  <span class="brand-icon">🎫</span>
+  <h2>Your Dashboard</h2>
+  <p class="subtitle">Generate a token and track your position</p>
+
+  <!-- Now Serving -->
+  <div class="token-display serving">
+    <span class="label">Now Serving</span>
+    <span class="value pulse" id="now-serving">—</span>
+  </div>
+
+  <button class="primary" id="generate-btn" onclick="generateToken()">🎟️ Generate Token</button>
+
+  <!-- User's Token -->
+  <div class="token-display" id="my-token-section" style="display:none;">
+    <span class="label">Your Token Number</span>
+    <span class="value" id="token">—</span>
+  </div>
+
+  <!-- Queue Info -->
+  <div id="queue-info" style="display:none;">
+    <div class="info-row">
+      <span class="info-label">Your position</span>
+      <span class="info-value" id="my-position">—</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">People ahead</span>
+      <span class="info-value" id="people-ahead">—</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Estimated Wait Time</span>
+      <span class="info-value" id="wait-time">—</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Waiting Line -->
+  <div class="stat-card" style="margin-bottom: 24px;">
+    <h3>Waiting Line</h3>
+    <div class="waiting-list" id="user-waiting-list">
+      <span class="empty-msg">Queue is empty</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <button class="secondary" onclick="logout()">Sign Out</button>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
