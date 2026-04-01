@@ -5,6 +5,7 @@ const path = require("path");
 const sqlite3 = require("sqlite3").verbose();
 const { sendTokenGeneratedEmail, sendTurnApproachingEmail } = require("./emailService");
 
+
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
@@ -124,9 +125,11 @@ app.post("/token", (req, res) => {
         db.get(`SELECT COUNT(*) as queueLength FROM queue WHERE status = 'waiting'`, [], (err, countRow) => {
           const position = countRow.queueLength;
 
-          // Send token-generated email
+          // Send token generated email notification
           if (userEmail) {
-            sendTokenGeneratedEmail(userEmail, token, position);
+            sendTokenGeneratedEmail(userEmail, token, serviceType, position)
+              .then(() => console.log(`Token email sent to ${userEmail}`))
+              .catch((e) => console.error(`Failed to send token email:`, e.message));
           }
 
           res.json({ 
@@ -167,8 +170,22 @@ app.get("/next", (req, res) => {
         // Get remaining count
         db.get(`SELECT COUNT(*) as remaining FROM queue WHERE status = 'waiting'`, [], (err, countRow) => {
           db.get(`SELECT total_served FROM stats WHERE id = 1`, [], (err, statRow) => {
-            // Send turn-approaching emails to users near the front of the queue
-            notifyApproachingUsers();
+
+            // Send "turn approaching" email to the next 2 people in queue
+            db.all(`SELECT token, user_email, notified FROM queue WHERE status = 'waiting' ORDER BY id ASC LIMIT 2`, [], (err, upcoming) => {
+              if (!err && upcoming) {
+                upcoming.forEach((entry, index) => {
+                  if (entry.user_email && !entry.notified) {
+                    sendTurnApproachingEmail(entry.user_email, entry.token, index + 1)
+                      .then(() => {
+                        console.log(`Turn approaching email sent to ${entry.user_email} (token #${entry.token})`);
+                        db.run(`UPDATE queue SET notified = 1 WHERE token = ?`, [entry.token]);
+                      })
+                      .catch((e) => console.error(`Failed to send approaching email:`, e.message));
+                  }
+                });
+              }
+            });
 
             res.json({ 
               currentToken: servingToken, 
@@ -182,25 +199,63 @@ app.get("/next", (req, res) => {
   });
 });
 
-/* ─── Helper: Notify users whose turn is approaching ─── */
-function notifyApproachingUsers() {
-  // Get the first 2 waiting tokens that haven't been notified yet
-  db.all(
-    `SELECT token, user_email FROM queue WHERE status = 'waiting' AND notified = 0 AND user_email != '' ORDER BY id ASC LIMIT 2`,
-    [],
-    (err, rows) => {
-      if (err || !rows || rows.length === 0) return;
 
-      rows.forEach((r, index) => {
-        const positionsAway = index + 1; // 1 = next, 2 = second
-        sendTurnApproachingEmail(r.user_email, r.token, positionsAway);
 
-        // Mark as notified so we don't email them again
-        db.run(`UPDATE queue SET notified = 1 WHERE token = ?`, [r.token]);
+/* SKIP TOKEN (ADMIN) - marks as skipped (no show) */
+app.get("/skip", (req, res) => {
+  // Find the oldest waiting token
+  db.get(`SELECT token FROM queue WHERE status = 'waiting' ORDER BY id ASC LIMIT 1`, [], (err, row) => {
+    if (err) return res.status(500).json({ message: "Database error" });
+    
+    if (!row) {
+      db.get(`SELECT current_token FROM stats WHERE id = 1`, [], (err, statRow) => {
+        return res.json({ message: "Queue empty", currentToken: statRow ? statRow.current_token : 0 });
       });
+      return;
     }
-  );
-}
+    
+    const skippedToken = row.token;
+
+    // Update token status to skipped
+    db.run(`UPDATE queue SET status = 'skipped' WHERE token = ?`, [skippedToken], (err) => {
+      if (err) return res.status(500).json({ message: "Database error" });
+      
+      // Update global stats
+      db.run(`UPDATE stats SET current_token = ?, total_served = total_served + 1 WHERE id = 1`, [skippedToken], (err) => {
+        if (err) return res.status(500).json({ message: "Database error" });
+        
+        // Get remaining count
+        db.get(`SELECT COUNT(*) as remaining FROM queue WHERE status = 'waiting'`, [], (err, countRow) => {
+          db.get(`SELECT total_served FROM stats WHERE id = 1`, [], (err, statRow) => {
+
+            // Send "turn approaching" email to the next 2 people in queue
+            db.all(`SELECT token, user_email, notified FROM queue WHERE status = 'waiting' ORDER BY id ASC LIMIT 2`, [], (err, upcoming) => {
+              if (!err && upcoming) {
+                upcoming.forEach((entry, index) => {
+                  if (entry.user_email && !entry.notified) {
+                    sendTurnApproachingEmail(entry.user_email, entry.token, index + 1)
+                      .then(() => {
+                        console.log(`Turn approaching email sent to ${entry.user_email} (token #${entry.token})`);
+                        db.run(`UPDATE queue SET notified = 1 WHERE token = ?`, [entry.token]);
+                      })
+                      .catch((e) => console.error(`Failed to send approaching email:`, e.message));
+                  }
+                });
+              }
+            });
+
+            res.json({ 
+              message: "Skipped Token Out",
+              currentToken: skippedToken, 
+              remaining: countRow.remaining, 
+              totalServed: statRow.total_served 
+            });
+          });
+        });
+      });
+    });
+  });
+});
 
 /* CURRENT TOKEN */
 app.get("/current", (req, res) => {
@@ -218,13 +273,18 @@ app.get("/queue-status", (req, res) => {
     db.all(`SELECT token FROM queue WHERE status = 'waiting' ORDER BY id ASC`, [], (err, rows) => {
       if (err) return res.status(500).json({ message: "Database error" });
       
-      const waitingList = rows.map(r => r.token);
-      
-      res.json({
-        currentToken: statRow ? statRow.current_token : 0,
-        queueLength: waitingList.length,
-        totalServed: statRow ? statRow.total_served : 0,
-        waitingList: waitingList
+      db.get(`SELECT COUNT(*) as skippedCount FROM queue WHERE status = 'skipped'`, [], (err, skipRow) => {
+        if (err) return res.status(500).json({ message: "Database error" });
+
+        const waitingList = rows.map(r => r.token);
+        
+        res.json({
+          currentToken: statRow ? statRow.current_token : 0,
+          queueLength: waitingList.length,
+          totalServed: statRow ? statRow.total_served : 0,
+          totalSkipped: skipRow ? skipRow.skippedCount : 0,
+          waitingList: waitingList
+        });
       });
     });
   });

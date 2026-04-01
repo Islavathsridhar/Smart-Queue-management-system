@@ -1,12 +1,8 @@
 const nodemailer = require("nodemailer");
 
-// ─────────────────────────────────────────────────────────
-//  CONFIGURE YOUR GMAIL CREDENTIALS HERE
-//  You need a Gmail "App Password" (not your regular password).
-//  Generate one at: https://myaccount.google.com/apppasswords
-// ─────────────────────────────────────────────────────────
-const SENDER_EMAIL = "your-email@gmail.com";       // ← Replace with your Gmail
-const SENDER_PASSWORD = "your-app-password";        // ← Replace with your App Password
+// Gmail credentials (App Password)
+const SENDER_EMAIL = "sridharislavath8@gmail.com";
+const SENDER_PASSWORD = "ceyb redp npwc tagf";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -17,77 +13,85 @@ const transporter = nodemailer.createTransport({
 });
 
 /**
- * Send an email when a new token is generated.
+ * Send email when a new token is generated
  */
-async function sendTokenGeneratedEmail(toEmail, tokenNumber, position) {
+async function sendTokenGeneratedEmail(toEmail, tokenNumber, serviceType, position) {
   const mailOptions = {
     from: `"QueueFlow" <${SENDER_EMAIL}>`,
     to: toEmail,
     subject: `🎟️ Token #${tokenNumber} Generated — QueueFlow`,
     html: `
-      <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden">
-        <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:28px;text-align:center">
-          <h1 style="color:#fff;margin:0;font-size:28px">🎟️ Token Generated</h1>
+      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; background: linear-gradient(135deg, #0f0c29, #302b63); border-radius: 16px; overflow: hidden;">
+        <div style="padding: 40px 32px; text-align: center;">
+          <h1 style="color: #f0eef6; font-size: 24px; margin-bottom: 8px;">Token Generated! 🎟️</h1>
+          <p style="color: rgba(240,238,246,0.6); font-size: 14px; margin-bottom: 32px;">
+            Your token has been successfully generated on QueueFlow.
+          </p>
+          <div style="background: rgba(124,92,252,0.15); border: 1px solid rgba(124,92,252,0.3); border-radius: 12px; padding: 24px; margin-bottom: 20px;">
+            <span style="font-size: 14px; color: rgba(240,238,246,0.5); text-transform: uppercase; letter-spacing: 2px;">Your Token</span><br>
+            <span style="font-size: 48px; font-weight: 700; color: #9b82fc;">#${tokenNumber}</span>
+          </div>
+          <div style="display: flex; justify-content: center; gap: 16px; margin-bottom: 24px;">
+            <div style="background: rgba(255,255,255,0.06); border-radius: 10px; padding: 14px 20px; flex: 1;">
+              <span style="font-size: 12px; color: rgba(240,238,246,0.4); text-transform: uppercase;">Service</span><br>
+              <span style="font-size: 16px; font-weight: 600; color: #f0eef6;">${serviceType}</span>
+            </div>
+            <div style="background: rgba(255,255,255,0.06); border-radius: 10px; padding: 14px 20px; flex: 1;">
+              <span style="font-size: 12px; color: rgba(240,238,246,0.4); text-transform: uppercase;">Position</span><br>
+              <span style="font-size: 16px; font-weight: 600; color: #f0eef6;">#${position}</span>
+            </div>
+          </div>
+          <p style="color: rgba(240,238,246,0.5); font-size: 13px;">
+            ⏳ Estimated wait: ~${(position - 1) * 5} minutes<br>
+            We'll notify you when your turn is approaching!
+          </p>
         </div>
-        <div style="padding:28px;text-align:center">
-          <p style="color:#555;font-size:15px;margin:0 0 20px">Your token has been created successfully!</p>
-          <div style="background:#f4f3ff;border-radius:10px;padding:20px;margin-bottom:20px">
-            <p style="color:#888;font-size:13px;margin:0 0 4px">TOKEN NUMBER</p>
-            <p style="color:#6366f1;font-size:42px;font-weight:700;margin:0">#${tokenNumber}</p>
-          </div>
-          <div style="background:#fafafa;border-radius:10px;padding:16px;margin-bottom:20px">
-            <p style="color:#888;font-size:13px;margin:0 0 4px">YOUR POSITION</p>
-            <p style="color:#333;font-size:22px;font-weight:600;margin:0">${position} in queue</p>
-            <p style="color:#888;font-size:13px;margin:6px 0 0">Estimated wait: ~${(position - 1) * 5} mins</p>
-          </div>
-          <p style="color:#999;font-size:12px;margin:20px 0 0">We'll notify you when your turn is approaching.</p>
+        <div style="background: rgba(255,255,255,0.05); padding: 16px 32px; text-align: center;">
+          <p style="color: rgba(240,238,246,0.3); font-size: 11px; margin: 0;">© QueueFlow — Smart Queue Management</p>
         </div>
       </div>
     `,
   };
 
-  try {
-    await transporter.sendMail(mailOptions);
-    console.log(`✉️  Token-generated email sent to ${toEmail}`);
-  } catch (err) {
-    console.error(`❌ Failed to send token email to ${toEmail}:`, err.message);
-  }
+  return transporter.sendMail(mailOptions);
 }
 
 /**
- * Send an email when the user's turn is approaching (≤2 positions away).
+ * Send email when user's turn is approaching (1-2 positions away)
  */
 async function sendTurnApproachingEmail(toEmail, tokenNumber, positionsAway) {
-  const urgency = positionsAway === 1 ? "You're NEXT!" : `Only ${positionsAway} people ahead`;
-
   const mailOptions = {
     from: `"QueueFlow" <${SENDER_EMAIL}>`,
     to: toEmail,
-    subject: `⚡ Your Turn is Near — Token #${tokenNumber}`,
+    subject: `⚡ Your Turn is Almost Here — Token #${tokenNumber}`,
     html: `
-      <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden">
-        <div style="background:linear-gradient(135deg,#f59e0b,#ef4444);padding:28px;text-align:center">
-          <h1 style="color:#fff;margin:0;font-size:28px">⚡ Your Turn is Near!</h1>
-        </div>
-        <div style="padding:28px;text-align:center">
-          <p style="color:#555;font-size:16px;margin:0 0 20px;font-weight:600">${urgency}</p>
-          <div style="background:#fff7ed;border-radius:10px;padding:20px;margin-bottom:20px;border:2px solid #f59e0b">
-            <p style="color:#888;font-size:13px;margin:0 0 4px">YOUR TOKEN</p>
-            <p style="color:#ef4444;font-size:42px;font-weight:700;margin:0">#${tokenNumber}</p>
+      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; background: linear-gradient(135deg, #0f0c29, #302b63); border-radius: 16px; overflow: hidden;">
+        <div style="padding: 40px 32px; text-align: center;">
+          <h1 style="color: #43e97b; font-size: 24px; margin-bottom: 8px;">⚡ Almost Your Turn!</h1>
+          <p style="color: rgba(240,238,246,0.6); font-size: 14px; margin-bottom: 32px;">
+            Get ready — you are <strong style="color: #43e97b;">${positionsAway}</strong> position${positionsAway > 1 ? 's' : ''} away from being served!
+          </p>
+          <div style="background: rgba(67,233,123,0.1); border: 1px solid rgba(67,233,123,0.3); border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+            <span style="font-size: 14px; color: rgba(240,238,246,0.5); text-transform: uppercase; letter-spacing: 2px;">Your Token</span><br>
+            <span style="font-size: 48px; font-weight: 700; color: #43e97b;">#${tokenNumber}</span>
           </div>
-          <p style="color:#333;font-size:15px;margin:0 0 6px">🏃 Please head to the counter now!</p>
-          <p style="color:#999;font-size:12px;margin:12px 0 0">Make sure you're ready when your number is called.</p>
+          <div style="background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 10px; padding: 16px; margin-bottom: 16px;">
+            <span style="color: #ffc107; font-size: 15px; font-weight: 600;">
+              🏃 Please head to the counter now!
+            </span>
+          </div>
+          <p style="color: rgba(240,238,246,0.4); font-size: 12px;">
+            Make sure you're nearby so you don't miss your turn.
+          </p>
+        </div>
+        <div style="background: rgba(255,255,255,0.05); padding: 16px 32px; text-align: center;">
+          <p style="color: rgba(240,238,246,0.3); font-size: 11px; margin: 0;">© QueueFlow — Smart Queue Management</p>
         </div>
       </div>
     `,
   };
 
-  try {
-    await transporter.sendMail(mailOptions);
-    console.log(`⚡ Turn-approaching email sent to ${toEmail}`);
-  } catch (err) {
-    console.error(`❌ Failed to send turn-approaching email to ${toEmail}:`, err.message);
-  }
+  return transporter.sendMail(mailOptions);
 }
 
 module.exports = { sendTokenGeneratedEmail, sendTurnApproachingEmail };

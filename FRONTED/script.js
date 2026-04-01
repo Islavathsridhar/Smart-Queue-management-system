@@ -216,6 +216,25 @@ async function nextToken() {
   }
 }
 
+/* ─── ADMIN: Skip Token ─── */
+async function skipToken() {
+  try {
+    const res = await fetch(API + "/skip");
+    const data = await res.json();
+    document.getElementById("current").innerText =
+      data.currentToken || "—";
+
+    if (data.message === "Queue empty") {
+      showToast("Queue is empty", "error");
+    } else {
+      showToast("Skipped Token #" + data.currentToken, "error");
+    }
+    fetchQueueStatus();
+  } catch (err) {
+    showToast("Failed to skip token", "error");
+  }
+}
+
 /* ─── ADMIN: Reset Queue ─── */
 async function resetQueue() {
   if (!confirm("Are you sure you want to reset the entire queue?")) return;
@@ -239,13 +258,15 @@ async function fetchQueueStatus() {
     // Admin stats
     const statQueue = document.getElementById("stat-queue");
     const statServed = document.getElementById("stat-served");
+    const statSkipped = document.getElementById("stat-skipped");
     const statTotal = document.getElementById("stat-total");
     const currentEl = document.getElementById("current");
     const waitingList = document.getElementById("waiting-list");
 
     if (statQueue) statQueue.innerText = data.queueLength;
     if (statServed) statServed.innerText = data.totalServed;
-    if (statTotal) statTotal.innerText = data.queueLength + data.totalServed;
+    if (statSkipped) statSkipped.innerText = data.totalSkipped || 0;
+    if (statTotal) statTotal.innerText = data.queueLength + data.totalServed + (data.totalSkipped || 0);
     if (currentEl) currentEl.innerText = data.currentToken || "—";
 
     // Waiting list chips (Admin)

@@ -30,6 +30,10 @@
       <div class="stat-label">Served</div>
     </div>
     <div class="stat-card">
+      <div class="stat-value" id="stat-skipped" style="color: #ff9800;">0</div>
+      <div class="stat-label">Skipped</div>
+    </div>
+    <div class="stat-card">
       <div class="stat-value" id="stat-total">0</div>
       <div class="stat-label">Total</div>
     </div>
@@ -38,6 +42,7 @@
   <!-- Controls -->
   <div class="btn-group">
     <button class="primary" onclick="nextToken()">▶ Next Token</button>
+    <button class="secondary" onclick="skipToken()" style="color: #ff9800; border: 1px solid rgba(255, 152, 0, 0.3);">⏭️ Skip (No Show)</button>
     <button class="danger" onclick="resetQueue()">🔄 Reset Queue</button>
   </div>
 
